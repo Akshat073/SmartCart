@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow-sm text-center mx-auto"
+         style="max-width: 650px;">
+
+        <div class="card-body p-5">
+
+            <h1 class="text-success">✓</h1>
+
+            <h2 class="text-success fw-bold">
+                Order Placed Successfully!
+            </h2>
+
+            <p class="text-muted mt-3">
+                Thank you for shopping with SmartCart.
+                Your order has been received.
+            </p>
+
+            <hr>
+
+            <h5>Order Number</h5>
+
+            <h4 class="text-primary">
+                {{ order.order_number }}
+            </h4>
+
+            <p class="mt-3">
+                <strong>Order Status:</strong>
+                <span class="badge bg-warning text-dark">
+                    {{ order.order_status }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Payment:</strong>
+                {{ order.payment_method }}
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                ${{ "%.2f"|format(order.total_amount) }}
+            </p>
+
+            <a href="{{ url_for('products.shop') }}"
+               class="btn btn-primary mt-3">
+                Continue Shopping
+            </a>
+
+            <a href="{{ url_for('customer_dashboard') }}"
+               class="btn btn-dark mt-3">
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

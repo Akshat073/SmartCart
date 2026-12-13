@@ -1,0 +1,143 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <h2 class="fw-bold mb-4">My Profile</h2>
+
+    <div class="row">
+
+        <!-- PROFILE DETAILS -->
+        <div class="col-md-6">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">Account Information</h4>
+
+                    <form method="POST"
+                          action="{{ url_for('auth.profile') }}">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   value="{{ user.name }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+
+                            <input type="email"
+                                   class="form-control"
+                                   value="{{ user.email }}"
+                                   readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Account Status</label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ user.status }}"
+                                   readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Member Since</label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ user.created_at.strftime('%d-%m-%Y') }}"
+                                   readonly>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Update Profile
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CHANGE PASSWORD -->
+        <div class="col-md-6">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">Change Password</h4>
+
+                    <form method="POST"
+                          action="{{ url_for('auth.change_password') }}">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Current Password
+                            </label>
+
+                            <input type="password"
+                                   name="current_password"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                New Password
+                            </label>
+
+                            <input type="password"
+                                   name="new_password"
+                                   class="form-control"
+                                   minlength="8"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Confirm New Password
+                            </label>
+
+                            <input type="password"
+                                   name="confirm_password"
+                                   class="form-control"
+                                   minlength="8"
+                                   required>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-dark">
+                            Change Password
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('customer_dashboard') }}"
+       class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

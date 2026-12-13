@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Customer Management</h2>
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search Customers -->
+    <form method="GET"
+          action="{{ url_for('admin.customers') }}"
+          class="row mb-4">
+
+        <div class="col-md-9">
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search by customer name or email"
+                value="{{ search }}">
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Customer Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <h5 class="mb-3">
+                Registered Customers ({{ customers|length }})
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ customer.name }}</td>
+                            <td>{{ customer.email }}</td>
+
+                            <td>
+                                {% if customer.status == "Active" %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if customer.created_at %}
+                                    {{ customer.created_at.strftime('%d-%m-%Y') }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('admin.toggle_customer_status', customer_id=customer._id) }}">
+
+                                    <!-- CSRF Protection -->
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    {% if customer.status == "Active" %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger">
+                                            Deactivate
+                                        </button>
+                                    {% else %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-success">
+                                            Activate
+                                        </button>
+                                    {% endif %}
+
+                                </form>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No customers found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

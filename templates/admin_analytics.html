@@ -1,0 +1,278 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>SmartCart Sales Analytics</h2>
+            <p class="text-muted">
+                Business performance and sales insights.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Orders</h5>
+                    <h2 class="text-primary">
+                        {{ overall.total_orders }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Revenue</h5>
+                    <h2 class="text-success">
+                        ${{ "%.2f"|format(overall.total_revenue or 0) }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Average Order Value</h5>
+                    <h2 class="text-danger">
+                        ${{ "%.2f"|format(overall.average_order_value or 0) }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MONTHLY REVENUE CHART -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Monthly Revenue Analysis</h4>
+            <canvas id="monthlySalesChart"></canvas>
+        </div>
+    </div>
+
+
+    <!-- TOP 5 BEST-SELLING PRODUCTS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Top 5 Best-Selling Products</h4>
+            <canvas id="topProductsChart"></canvas>
+        </div>
+    </div>
+
+
+    <!-- REVENUE BY CATEGORY -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Revenue by Product Category</h4>
+            <canvas id="categoryRevenueChart"></canvas>
+        </div>
+    </div>
+
+
+    <!-- MONTHLY SALES DETAILS TABLE -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h4 class="mb-3">Monthly Sales Details</h4>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Orders</th>
+                            <th>Revenue</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for sale in monthly_sales %}
+
+                        <tr>
+                            <td>
+                                {{ "%02d"|format(sale._id.month) }}/{{ sale._id.year }}
+                            </td>
+
+                            <td>{{ sale.orders }}</td>
+
+                            <td>
+                                ${{ "%.2f"|format(sale.revenue) }}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="3" class="text-center">
+                                No sales data available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- CHART.JS LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+    // =====================================
+    // 1. MONTHLY REVENUE CHART
+    // =====================================
+
+    const monthlySales = {{ monthly_sales | tojson }};
+
+    const monthlyLabels = monthlySales.map(item => {
+        const month = String(item._id.month).padStart(2, "0");
+        return month + "/" + item._id.year;
+    });
+
+    const monthlyRevenue = monthlySales.map(item => item.revenue);
+
+    new Chart(document.getElementById("monthlySalesChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: "Monthly Revenue (USD)",
+                data: monthlyRevenue,
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Revenue (USD)"
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Month"
+                    }
+                }
+            }
+        }
+
+    });
+
+
+
+    // =====================================
+    // 2. TOP 5 BEST-SELLING PRODUCTS
+    // =====================================
+
+    const topProducts = {{ top_products | tojson }};
+
+    new Chart(document.getElementById("topProductsChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: topProducts.map(item => item._id),
+
+            datasets: [{
+                label: "Quantity Sold",
+                data: topProducts.map(item => item.quantity_sold),
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            indexAxis: "y",
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Quantity Sold"
+                    }
+                }
+            }
+        }
+
+    });
+
+
+
+    // =====================================
+    // 3. REVENUE BY PRODUCT CATEGORY
+    // =====================================
+
+    const categoryRevenue = {{ revenue_by_category | tojson }};
+
+    new Chart(document.getElementById("categoryRevenueChart"), {
+
+        type: "pie",
+
+        data: {
+            labels: categoryRevenue.map(item => item._id),
+
+            datasets: [{
+                label: "Revenue (USD)",
+                data: categoryRevenue.map(item => item.revenue)
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+
+    });
+
+</script>
+
+{% endblock %}

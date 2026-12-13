@@ -1,0 +1,26 @@
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+.auth-card {
+    background: white;
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.auth-card h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.auth-card p {
+    text-align: center;
+}
+
+.form-control {
+    padding: 12px;
+}

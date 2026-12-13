@@ -1,0 +1,227 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">My Orders</h2>
+
+        <a href="{{ url_for('customer_dashboard') }}"
+           class="btn btn-dark">
+            Back to Dashboard
+        </a>
+    </div>
+
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        {% set status = order.order_status|lower %}
+
+        <!-- STATUS BADGE COLOR -->
+        {% if status == "pending" %}
+            {% set badge_class = "bg-warning text-dark" %}
+        {% elif status == "processing" %}
+            {% set badge_class = "bg-info text-dark" %}
+        {% elif status == "shipped" %}
+            {% set badge_class = "bg-primary" %}
+        {% elif status == "delivered" %}
+            {% set badge_class = "bg-success" %}
+        {% elif status == "cancelled" %}
+            {% set badge_class = "bg-danger" %}
+        {% else %}
+            {% set badge_class = "bg-secondary" %}
+        {% endif %}
+
+
+        <div class="card shadow-sm mb-4">
+
+            <!-- ORDER HEADER -->
+            <div class="card-header d-flex justify-content-between align-items-center">
+
+                <strong>{{ order.order_number }}</strong>
+
+                <span class="badge {{ badge_class }} p-2">
+                    {{ order.order_status }}
+                </span>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <!-- ORDER DETAILS -->
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+                        <p>
+                            <strong>Order Date:</strong><br>
+                            {{ order.created_at.strftime('%d-%m-%Y %H:%M') }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p>
+                            <strong>Payment Method:</strong><br>
+                            {{ order.payment_method }}
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p>
+                            <strong>Payment Status:</strong><br>
+                            {{ order.payment_status }}
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <!-- ORDER TRACKING -->
+                <h5 class="mb-3">Order Tracking</h5>
+
+                {% if status == "cancelled" %}
+
+                    <div class="alert alert-danger">
+                        <strong>Order Cancelled</strong>
+                        <p class="mb-0">
+                            This order has been cancelled.
+                        </p>
+                    </div>
+
+                {% else %}
+
+                    {% set steps = ["Pending", "Processing", "Shipped", "Delivered"] %}
+
+                    {% set current_step = steps.index(order.order_status) if order.order_status in steps else -1 %}
+
+                    <div class="progress mb-3" style="height: 12px;">
+
+                        {% if current_step == 0 %}
+                            {% set progress = 10 %}
+                        {% elif current_step == 1 %}
+                            {% set progress = 35 %}
+                        {% elif current_step == 2 %}
+                            {% set progress = 70 %}
+                        {% elif current_step == 3 %}
+                            {% set progress = 100 %}
+                        {% else %}
+                            {% set progress = 0 %}
+                        {% endif %}
+
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: {{ progress }}%;"
+                             aria-valuenow="{{ progress }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between text-center mb-4">
+
+                        {% for step in steps %}
+
+                        <div class="small">
+
+                            {% if loop.index0 <= current_step %}
+                                <span class="text-success fw-bold">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    {{ step }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">
+                                    {{ step }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <hr>
+
+
+                <!-- ORDERED PRODUCTS -->
+                <h5 class="mb-3">Ordered Products</h5>
+
+                {% for item in order["items"] %}
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div>
+                        <strong>{{ item.name }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            {{ item.brand }} × {{ item.quantity }}
+                        </small>
+                    </div>
+
+                    <strong>
+                        ${{ "%.2f"|format(
+                            item.unit_price * item.quantity
+                        ) }}
+                    </strong>
+
+                </div>
+
+                {% endfor %}
+
+
+                <hr>
+
+
+                <!-- TOTAL -->
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <strong>Total Amount</strong>
+
+                    <h5 class="text-primary mb-0">
+                        ${{ "%.2f"|format(order.total_amount) }}
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+        <!-- EMPTY ORDER MESSAGE -->
+        <div class="text-center py-5">
+
+            <h4>No Orders Yet!</h4>
+
+            <p class="text-muted">
+                Your purchased products will appear here.
+            </p>
+
+            <a href="{{ url_for('products.shop') }}"
+               class="btn btn-primary">
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
